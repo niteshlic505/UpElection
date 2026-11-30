@@ -47,8 +47,11 @@ import {
   getAllianceCodeForParty,
 } from '../data/upAlliances';
 import { parseCandidatesCsv, parseSeatsCsv } from '../utils/csvParser';
+import { getPublicContestantId } from '../utils/uniqueId';
+import { calculatePredictionPoints } from '../utils/scoring';
 
 interface AdminDashboardProps {
+  adminEmail?: string;
   parties: PartyConfig[];
   constituencies: ConstituencyRecord[];
   candidates: CandidateRecord[];
@@ -80,6 +83,7 @@ type AdminSection =
   | 'audit';
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+  adminEmail = 'niteshm505@gmail.com',
   parties,
   constituencies,
   candidates,
@@ -293,12 +297,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       ? Math.round(leaderboard.reduce((s, l) => s + l.completionPercent, 0) / leaderboard.length)
       : 0;
 
-  // Join /users + /user_predictions so admin sees every user's alliance, party & candidate picks
+  // Join /users + /user_predictions + /leaderboard so admin sees every user's identity, Unique ID, points & all prediction parameters
   const joinedUsers = useMemo(() => {
     const userMap = new Map<string, UserProfileData>();
     allUsers.forEach((u) => userMap.set(u.uid, u));
     const predMap = new Map<string, UserPredictionData>();
     allUserPredictions.forEach((p) => predMap.set(p.uid, p));
+    const lbMap = new Map<string, LeaderboardEntry>();
+    leaderboard.forEach((l) => lbMap.set(l.uid, l));
 
     const allUids = new Set<string>([...userMap.keys(), ...predMap.keys()]);
     const acLookup = new Map<number, ConstituencyRecord>();
@@ -308,9 +314,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       .map((uid) => {
         const profile = userMap.get(uid);
         const pred = predMap.get(uid);
+        const lbEntry = lbMap.get(uid);
         const phoneNumber = profile?.phoneNumber || '';
         const authProvider: 'google' | 'phone' =
           profile?.authProvider || (phoneNumber && !profile?.email ? 'phone' : 'google');
+        const uniqueUserId = getPublicContestantId({
+          uid,
+          uniqueUserId: profile?.uniqueUserId || lbEntry?.uniqueUserId,
+        });
 
         const allianceBands = pred?.allianceBands || DEFAULT_ALLIANCE_BANDS;
         const allianceSummary = UP_ALLIANCES.map((a) => {
@@ -368,8 +379,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           })
           .sort((a, b) => a.acNo - b.acNo);
 
+        const ptsBreakdown = pred
+          ? calculatePredictionPoints(partyBands, allianceBands, pred.constituencyPicks || {})
+          : { predictionPoints: 0 };
+        const predictionPoints = lbEntry?.predictionPoints ?? ptsBreakdown.predictionPoints;
+        const officialPoints = lbEntry?.officialPoints ?? 0;
+        const totalPoints = predictionPoints + officialPoints;
+
         return {
           uid,
+          uniqueUserId,
           displayName: profile?.displayName || pred?.publicAlias || 'Registered Citizen',
           publicAlias: profile?.publicAlias || pred?.publicAlias || 'UP Forecaster',
           email: profile?.email || '',
@@ -383,6 +402,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             pred?.allianceAllocated ?? allianceSummary.reduce((s, a) => s + a.seats, 0),
           completedCount: picksList.length,
           completionPercent: pred?.completionPercent ?? 0,
+          predictionPoints,
+          officialPoints,
+          totalPoints,
           leadingAlliance,
           leadingParty,
           allianceSummary,
@@ -391,11 +413,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         };
       })
       .sort((a, b) => {
+        if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
         if (b.completedCount !== a.completedCount) return b.completedCount - a.completedCount;
         if (a.isSubmitted !== b.isSubmitted) return a.isSubmitted ? -1 : 1;
-        return a.publicAlias.localeCompare(b.publicAlias);
+        return a.displayName.localeCompare(b.displayName);
       });
-  }, [allUsers, allUserPredictions, constituencies]);
+  }, [allUsers, allUserPredictions, leaderboard, constituencies]);
+
+  const registrationMetrics = useMemo(() => {
+    const totalRegistered = joinedUsers.length;
+    const googleCount = joinedUsers.filter((u) => u.authProvider === 'google').length;
+    const phoneCount = joinedUsers.filter((u) => u.authProvider === 'phone').length;
+    const withPredictions = joinedUsers.filter((u) => u.hasPredictionDoc).length;
+    const submittedCount = joinedUsers.filter((u) => u.isSubmitted).length;
+    const draftCount = joinedUsers.filter((u) => u.hasPredictionDoc && !u.isSubmitted).length;
+    const noPredictionsYet = totalRegistered - withPredictions;
+    const totalPointsAwarded = joinedUsers.reduce((s, u) => s + u.totalPoints, 0);
+    return {
+      totalRegistered,
+      googleCount,
+      phoneCount,
+      withPredictions,
+      submittedCount,
+      draftCount,
+      noPredictionsYet,
+      totalPointsAwarded,
+    };
+  }, [joinedUsers]);
 
   const filteredJoinedUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();
@@ -413,6 +457,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       if (!q) return true;
       return (
         u.displayName.toLowerCase().includes(q) ||
+        u.uniqueUserId.toLowerCase().includes(q) ||
         u.publicAlias.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         u.phoneNumber.toLowerCase().includes(q) ||
@@ -791,13 +836,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       return `"${str.replace(/"/g, '""')}"`;
     };
     const headers = [
+      'Unique ID',
       'UID',
       'Display Name',
-      'Public Alias',
       'Auth Method',
       'Mobile Number',
       'Email',
       'Submitted',
+      'Total Points',
+      'Prediction Points',
+      'Official Points',
       'Leading Alliance',
       'NDA Range (Seats)',
       'INDIA Range (Seats)',
@@ -818,13 +866,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         .map((p) => `AC#${p.acNo} ${p.constituencyName}: ${p.candidateName} (${p.party}/${p.alliance})`)
         .join(' | ');
       return [
+        u.uniqueUserId,
         u.uid,
         u.displayName,
-        u.publicAlias,
         u.authProvider === 'phone' ? 'MOBILE OTP' : 'GOOGLE',
         u.phoneNumber,
         u.email,
         u.isSubmitted ? 'YES' : 'NO',
+        u.totalPoints,
+        u.predictionPoints,
+        u.officialPoints,
         u.leadingAlliance,
         findAlliance('NDA'),
         findAlliance('INDIA'),
@@ -856,31 +907,47 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="up-tiranga-bar absolute top-0 left-0 right-0" aria-hidden="true" />
         <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F59E0B] text-slate-950 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FF9933] via-[#F59E0B] to-amber-500 text-slate-950 flex items-center justify-center shadow-lg">
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-display font-bold text-lg sm:text-xl">
-                UP Janmat Administration Console
+              <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono-num font-bold uppercase tracking-wider text-amber-300 mb-0.5">
+                <span>Exclusive Admin Portal</span>
+                <span>·</span>
+                <span>{adminEmail}</span>
+              </div>
+              <h2 className="font-display font-bold text-lg sm:text-xl leading-tight">
+                UP Janmat Executive Metrics &amp; Administration Console
               </h2>
-              <p className="text-xs text-blue-200">
-                Role-based management for 403 seats, candidates, Section 126 blackout &amp; ECI verification
+              <p className="text-xs text-blue-200 mt-0.5">
+                Live user registrations, all party/alliance/constituency predictions, ECI results &amp; controls
               </p>
             </div>
           </div>
-          <span className="px-3 py-1 rounded-lg bg-white/10 text-xs font-mono-num text-amber-300">
-            RBAC Verified Admin
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportUserChoicesCsv}
+              disabled={joinedUsers.length === 0}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 disabled:opacity-40 text-xs font-bold text-white border border-white/20 transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <span>Export All Metrics (CSV)</span>
+            </button>
+            <span className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-mono-num font-bold text-emerald-300">
+              Google Verified Admin
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {[
-            { id: 'overview', label: 'Vote Tally (Alliances & Parties)' },
+            { id: 'overview', label: 'Executive Metrics & All Tallies' },
+            { id: 'users', label: `All Registered Users (${joinedUsers.length})` },
             {
               id: 'candidateVotes',
               label: `Candidate Votes (${voteAnalytics.totalCandidateVotesCast})`,
             },
-            { id: 'users', label: `Voters (${joinedUsers.length})` },
             { id: 'csv', label: '403 CSV Import' },
             { id: 'candidates', label: 'Manage Candidates' },
             { id: 'parties', label: 'Parties' },
@@ -972,6 +1039,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 #1 Leading Party · Avg Completion {avgCompletion}%
               </div>
+            </div>
+          </div>
+
+          {/* Complete Registration & Participation Metrics Strip */}
+          <div className="rounded-3xl bg-white dark:bg-[#0F1B35] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 up-md3-elev-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
+                <Users className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+                User Registration &amp; Forecast Participation Metrics
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSection('users')}
+                className="text-xs font-bold text-blue-700 dark:text-cyan-300 hover:underline cursor-pointer"
+              >
+                Inspect Every Registered User →
+              </button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+              {[
+                { label: 'Total Registered', value: registrationMetrics.totalRegistered, tone: 'text-slate-900 dark:text-white' },
+                { label: 'Google Sign-Ups', value: registrationMetrics.googleCount, tone: 'text-blue-700 dark:text-blue-300' },
+                { label: 'Mobile OTP Users', value: registrationMetrics.phoneCount, tone: 'text-emerald-700 dark:text-emerald-300' },
+                { label: 'Active Forecasters', value: registrationMetrics.withPredictions, tone: 'text-indigo-700 dark:text-indigo-300' },
+                { label: 'Submitted Final', value: registrationMetrics.submittedCount, tone: 'text-amber-700 dark:text-amber-300' },
+                { label: 'In-Progress Drafts', value: registrationMetrics.draftCount, tone: 'text-cyan-700 dark:text-cyan-300' },
+                { label: 'No Picks Yet', value: registrationMetrics.noPredictionsYet, tone: 'text-slate-500 dark:text-slate-400' },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 p-3 text-center"
+                >
+                  <div className={`font-mono-num font-extrabold text-xl ${stat.tone}`}>
+                    {stat.value}
+                  </div>
+                  <div className="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -1201,6 +1308,92 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* 4. Registered Users & All-Parameter Predictions Snapshot */}
+          <div className="rounded-3xl bg-white dark:bg-[#0F1B35] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-3 up-md3-elev-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                  <ClipboardList className="w-4 h-4 text-[#FF9933]" />
+                  Registered Users &amp; All Predictions Snapshot ({joinedUsers.length} Users)
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Every user&apos;s identity, Unique ID, predicted leading alliance, party, constituency picks &amp; contest points
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSection('users')}
+                className="px-3.5 py-2 rounded-xl bg-[#0A1633] hover:bg-[#10255A] text-white text-xs font-bold cursor-pointer"
+              >
+                Open Full User Inspector →
+              </button>
+            </div>
+
+            {joinedUsers.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 py-3">
+                No registered users found yet.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500">
+                      <th className="py-2.5 pr-3">User &amp; Contact</th>
+                      <th className="py-2.5 px-2.5">Unique ID</th>
+                      <th className="py-2.5 px-2.5">Alliance #1</th>
+                      <th className="py-2.5 px-2.5">Party #1</th>
+                      <th className="py-2.5 px-2.5 text-right">Seats Picked</th>
+                      <th className="py-2.5 px-2.5 text-right">Points</th>
+                      <th className="py-2.5 pl-2.5 text-right">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    {joinedUsers.slice(0, 15).map((u) => (
+                      <tr key={u.uid} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
+                        <td className="py-2.5 pr-3">
+                          <div className="font-bold text-slate-900 dark:text-white">
+                            {u.displayName}
+                          </div>
+                          <div className="text-[11px] text-slate-500 font-mono-num">
+                            {u.phoneNumber || u.email || u.uid} ·{' '}
+                            {u.authProvider === 'phone' ? 'OTP' : 'Google'}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-2.5 font-mono-num font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                          {u.uniqueUserId}
+                        </td>
+                        <td className="py-2.5 px-2.5 font-mono-num font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                          {u.leadingAlliance} ({u.allianceAllocated}/403)
+                        </td>
+                        <td className="py-2.5 px-2.5 font-mono-num font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                          {u.leadingParty} ({u.totalAllocated}/403)
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right font-mono-num font-bold text-emerald-700 dark:text-emerald-300">
+                          {u.completedCount}/403
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right font-mono-num font-extrabold text-blue-700 dark:text-cyan-300">
+                          {u.totalPoints}
+                        </td>
+                        <td className="py-2.5 pl-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExpandedUserId(u.uid);
+                              setSection('users');
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap"
+                          >
+                            View Picks →
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>
@@ -1612,8 +1805,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <span className="font-display font-bold text-sm text-slate-900 dark:text-white truncate">
                               {u.displayName}
                             </span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400">
-                              (@{u.publicAlias})
+                            <span className="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10.5px] font-mono-num font-bold">
+                              {u.uniqueUserId}
                             </span>
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
@@ -1626,7 +1819,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               {u.authProvider === 'phone' ? 'MOBILE OTP' : 'GOOGLE'}
                             </span>
                             {u.isSubmitted && (
-                              <span className="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">
                                 Submitted
                               </span>
                             )}
@@ -1638,6 +1831,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <span className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold font-mono-num">
+                          {u.totalPoints} pts
+                        </span>
                         <span className="px-2.5 py-1 rounded-lg bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 text-[11px] font-bold font-mono-num">
                           Alliance: {u.leadingAlliance}
                         </span>

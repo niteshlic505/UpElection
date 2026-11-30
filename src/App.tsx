@@ -259,6 +259,7 @@ export default function App() {
   const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const profileEnsureLockRef = useRef<Map<string, Promise<void>>>(new Map());
   const phoneAuthFlowModeRef = useRef<'login' | 'signup' | null>(null);
+  const hasAutoOpenedAdminRef = useRef(false);
 
   const [isSaving, setIsSaving] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -458,6 +459,7 @@ export default function App() {
       setAuthReady(true);
 
       if (!user) {
+        hasAutoOpenedAdminRef.current = false;
         setUserProfile(null);
         setIsAdminUser(false);
         return;
@@ -466,6 +468,10 @@ export default function App() {
       setAuthError(null);
       const strictAdmin = isStrictGoogleAdmin(user);
       setIsAdminUser(strictAdmin);
+      if (strictAdmin && !hasAutoOpenedAdminRef.current) {
+        hasAutoOpenedAdminRef.current = true;
+        setActiveTab('admin');
+      }
       await ensureUserProfile(user);
     });
 
@@ -915,6 +921,12 @@ export default function App() {
         const redirectCred = await getRedirectResult(auth, browserPopupRedirectResolver);
         if (!cancelled && redirectCred?.user) {
           setAuthModalOpen(false);
+          if (isStrictGoogleAdmin(redirectCred.user)) {
+            hasAutoOpenedAdminRef.current = true;
+            setIsAdminUser(true);
+            setActiveTab('admin');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
           await ensureUserProfile(redirectCred.user);
           await syncGuestDraftIfNew(redirectCred.user.uid);
         }
@@ -942,6 +954,12 @@ export default function App() {
       const cred = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
       if (cred.user) {
         setAuthModalOpen(false);
+        if (isStrictGoogleAdmin(cred.user)) {
+          hasAutoOpenedAdminRef.current = true;
+          setIsAdminUser(true);
+          setActiveTab('admin');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         await ensureUserProfile(cred.user);
         await syncGuestDraftIfNew(cred.user.uid);
       }
@@ -1551,21 +1569,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigateTo('admin')}
-                className={`relative py-2.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`relative px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 border ${
                   activeTab === 'admin'
-                    ? 'text-[#F59E0B] font-extrabold'
-                    : 'text-amber-200/90 hover:text-[#F59E0B]'
+                    ? 'bg-[#F59E0B] text-slate-950 border-amber-300 font-extrabold shadow-[0_0_14px_rgba(245,158,11,0.5)]'
+                    : 'bg-amber-400/15 text-amber-200 border-amber-400/40 hover:bg-amber-400/25 hover:text-white font-bold'
                 }`}
               >
                 <Shield className="w-4 h-4" />
-                {t.nav.admin}
-                {activeTab === 'admin' && (
-                  <motion.span
-                    layoutId="activeDesktopNav"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-[#FF9933] to-[#F59E0B] shadow-[0_0_10px_rgba(245,158,11,0.85)]"
-                  />
-                )}
+                <span>{language === 'hi' ? 'एडमिन पोर्टल' : 'Admin Portal'}</span>
               </button>
             )}
           </nav>
@@ -1759,6 +1770,7 @@ export default function App() {
 
         {activeTab === 'admin' && canAccessAdmin && (
           <AdminDashboard
+            adminEmail={firebaseUser?.email || BOOTSTRAPPED_ADMIN_EMAIL}
             parties={parties}
             constituencies={constituencies}
             candidates={candidates}
@@ -1780,11 +1792,20 @@ export default function App() {
         )}
 
         {activeTab !== 'admin' && (
-          <AdSenseUnit
-            key={`adsense-nkm-${activeTab}`}
-            adClient="ca-pub-1820309084512776"
-            adSlot="7029020659"
-          />
+          <div className="space-y-4">
+            {/* Up2027 Display Ad Unit (upjanmat.in) */}
+            <AdSenseUnit
+              key={`adsense-up2027-${activeTab}`}
+              adClient="ca-pub-1820309084512776"
+              adSlot="8224294627"
+            />
+            {/* Nkm Display Ad Unit */}
+            <AdSenseUnit
+              key={`adsense-nkm-${activeTab}`}
+              adClient="ca-pub-1820309084512776"
+              adSlot="7029020659"
+            />
+          </div>
         )}
           </motion.div>
         </AnimatePresence>
