@@ -7,31 +7,38 @@
     --font-body: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Material Design 3 Light Tonal Palette — UP Sandstone Ivory, Tiranga Saffron & Sangam Navy */
-    --md-sys-surface: #faf6ee;
+    /* Material Design 3 Tonal Palette — Crisp Porcelain Alabaster + Luminous Sapphire & Saffron-Gold */
+    --md-sys-surface: #f4f6fb;
     --md-sys-surface-container-low: #ffffff;
-    --md-sys-surface-container: #f4ede1;
-    --md-sys-surface-container-high: #ebe1d0;
+    --md-sys-surface-container: #edf1f9;
+    --md-sys-surface-container-high: #e2e8f5;
     --md-sys-primary: #1d4ed8;
-    --md-sys-saffron: #ff9933;
+    --md-sys-primary-container: #dbeafe;
+    --md-sys-on-primary-container: #0c1f54;
+    --md-sys-saffron: #f97316;
     --md-sys-gold: #f59e0b;
     --md-sys-ganga: #06b6d4;
-    --md-sys-india-green: #138808;
-    --md-sys-secondary-container: #dbeafe;
-    --md-sys-on-secondary-container: #0f2766;
-    --md-sys-outline-variant: rgba(15, 23, 42, 0.1);
+    --md-sys-neon-cyan: #00e5ff;
+    --md-sys-neon-blue: #3b82f6;
+    --md-sys-neon-emerald: #10b981;
+    --md-sys-india-green: #15803d;
+    --md-sys-secondary-container: #e8eefb;
+    --md-sys-on-secondary-container: #0c1f4d;
+    --md-sys-outline-variant: rgba(15, 23, 42, 0.09);
   }
 
   .dark {
-    /* Material Design 3 Dark Tonal Palette — Awadh Midnight Indigo & Ganga Neon */
-    --md-sys-surface: #050b1a;
-    --md-sys-surface-container-low: #0c1732;
-    --md-sys-surface-container: #122147;
-    --md-sys-surface-container-high: #192d5c;
+    /* Material Design 3 Dark Tonal Palette — Deep Obsidian Sapphire + Luminous Neon Accents */
+    --md-sys-surface: #050a16;
+    --md-sys-surface-container-low: #0b1428;
+    --md-sys-surface-container: #111d38;
+    --md-sys-surface-container-high: #18294d;
     --md-sys-primary: #60a5fa;
-    --md-sys-secondary-container: rgba(37, 99, 235, 0.24);
-    --md-sys-on-secondary-container: #bfdbfe;
-    --md-sys-outline-variant: rgba(148, 163, 184, 0.16);
+    --md-sys-primary-container: rgba(37, 99, 235, 0.24);
+    --md-sys-on-primary-container: #dbeafe;
+    --md-sys-secondary-container: rgba(56, 189, 248, 0.16);
+    --md-sys-on-secondary-container: #e0f2fe;
+    --md-sys-outline-variant: rgba(56, 189, 248, 0.18);
   }
 
   html, body {
@@ -43,11 +50,21 @@
     background-color: var(--md-sys-surface);
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
   }
 
   .font-mono-num {
@@ -56,83 +73,117 @@
   }
 }
 
-/* Material Design 3 Elevation Tiers */
+/* ============================================================================
+   MATERIAL DESIGN 3 (M3) TONAL ELEVATION & KEY/AMBIENT SHADOW SYSTEM
+   ============================================================================ */
 .up-md3-elev-1 {
   box-shadow:
-    0 1px 2px rgba(10, 22, 51, 0.06),
-    0 3px 8px 1px rgba(10, 22, 51, 0.045),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 4px 14px -2px rgba(29, 78, 216, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .dark .up-md3-elev-1 {
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.52),
-    0 0 0 1px rgba(56, 189, 248, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    0 2px 8px rgba(0, 0, 0, 0.45),
+    0 6px 20px -6px rgba(56, 189, 248, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .up-md3-elev-2 {
   box-shadow:
-    0 6px 16px 2px rgba(10, 22, 51, 0.09),
-    0 2px 5px rgba(10, 22, 51, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 4px 12px -2px rgba(15, 23, 42, 0.09),
+    0 10px 26px -6px rgba(29, 78, 216, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark .up-md3-elev-2 {
   box-shadow:
-    0 10px 26px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(96, 165, 250, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 8px 24px -4px rgba(0, 0, 0, 0.56),
+    0 0 22px -6px rgba(56, 189, 248, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .up-md3-elev-3 {
   box-shadow:
-    0 14px 32px -4px rgba(10, 22, 51, 0.16),
-    0 6px 14px -2px rgba(10, 22, 51, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 12px 32px -6px rgba(10, 19, 38, 0.16),
+    0 4px 14px -2px rgba(29, 78, 216, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark .up-md3-elev-3 {
   box-shadow:
-    0 18px 38px -4px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(56, 189, 248, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    0 18px 42px -8px rgba(0, 0, 0, 0.68),
+    0 0 30px -6px rgba(56, 189, 248, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* Material Design 3 Tactile State Layer & Ink Ripple */
+/* Material Design 3 Surface Tonal Container with Subtle Top Specular Edge */
+.up-md3-surface {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 255, 0.96) 100%);
+  border: 1px solid rgba(29, 78, 216, 0.12);
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.05),
+    0 8px 22px -6px rgba(29, 78, 216, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.dark .up-md3-surface {
+  background: linear-gradient(180deg, rgba(14, 24, 48, 0.96) 0%, rgba(9, 17, 34, 0.96) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow:
+    0 8px 28px -6px rgba(0, 0, 0, 0.56),
+    0 0 24px -10px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 rgba(148, 163, 184, 0.12);
+}
+
+/* Material Design 3 Interactive State Layer + Tactile Ink Ripple */
 .up-md3-ripple {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   transition:
-    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 160ms ease;
+    transform 170ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 200ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    filter 160ms ease;
 }
 
 .up-md3-ripple::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.3) 10%, transparent 65%);
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.34) 0%, transparent 65%);
   opacity: 0;
   transform: scale(0.35);
-  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease;
+  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease;
   pointer-events: none;
+  z-index: 1;
 }
 
-.up-md3-ripple:active {
-  transform: scale(0.98);
+.up-md3-ripple:hover::after {
+  opacity: 0.22;
+  transform: scale(1.15);
 }
 
 .up-md3-ripple:active::after {
-  opacity: 1;
-  transform: scale(1.6);
-  transition: transform 0s, opacity 0s;
+  opacity: 0.45;
+  transform: scale(1.45);
+  transition-duration: 120ms;
 }
 
-/* 3D Perspective Stage, Tilting Cards & Floating Depth */
+.up-md3-ripple:active {
+  transform: scale(0.975);
+}
+
+/* ============================================================================
+   TRUE 3D PERSPECTIVE STAGE & INTERACTIVE 3D DEPTH CARDS
+   ============================================================================ */
 .up-stage-3d {
-  perspective: 1300px;
+  perspective: 1100px;
+  perspective-origin: 50% 45%;
+  position: relative;
 }
 
 .up-card-3d {
@@ -141,113 +192,145 @@
   will-change: transform;
   transition:
     transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
     border-color 200ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .up-card-3d:hover {
-    transform: perspective(1100px) translateY(-5px) rotateX(2.8deg) translateZ(8px);
+    transform: translateY(-5px) rotateX(4.5deg) rotateY(-2.5deg) scale(1.015);
+    box-shadow:
+      0 18px 34px -10px rgba(15, 23, 42, 0.18),
+      0 0 24px -6px rgba(56, 189, 248, 0.32),
+      0 0 0 1px rgba(56, 189, 248, 0.38);
+  }
+
+  .dark .up-card-3d:hover {
+    box-shadow:
+      0 20px 38px -10px rgba(0, 0, 0, 0.72),
+      0 0 28px -5px rgba(56, 189, 248, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
 }
 
 .up-card-3d:active {
-  transform: translateY(-1px) scale(0.99);
+  transform: translateY(-1px) scale(0.985);
 }
 
+/* Smooth Ambient 3D Levitation & Depth Oscillations */
 @keyframes upFloat3d {
   0%, 100% {
-    transform: translate3d(0, 0px, 14px) rotateY(-5deg);
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
   }
   50% {
-    transform: translate3d(0, -6px, 24px) rotateY(5deg);
+    transform: translate3d(0, -6px, 12px) rotateX(2.5deg) rotateY(-2deg);
+  }
+}
+
+@keyframes upPrizeFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotateY(0deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 10px) rotateY(6deg);
+  }
+}
+
+@keyframes upLeaderFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 6px);
   }
 }
 
 .up-float-3d {
-  animation: upFloat3d 5.2s ease-in-out infinite;
+  animation: upFloat3d 5.6s ease-in-out infinite;
   transform-style: preserve-3d;
+  will-change: transform;
 }
 
-@keyframes upNeonSweep {
-  0% {
-    transform: translateX(-120%) skewX(-18deg);
-  }
-  100% {
-    transform: translateX(240%) skewX(-18deg);
-  }
+.up-prize-float {
+  animation: upPrizeFloat 4.8s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
-.up-neon-shimmer {
-  position: relative;
-  overflow: hidden;
+.up-leader-float-3d {
+  animation: upLeaderFloat 5.2s ease-in-out infinite;
+  animation-delay: var(--leader-delay, 0s);
+  will-change: transform;
 }
 
-.up-neon-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 153, 51, 0.11),
-    rgba(34, 211, 238, 0.16),
-    transparent
-  );
-  transform: translateX(-120%) skewX(-18deg);
-  animation: upNeonSweep 6.5s ease-in-out infinite;
-  pointer-events: none;
-}
-
+/* ============================================================================
+   LUXURY NEON LIGHTING & SPECULAR RIM SYSTEM
+   ============================================================================ */
 @keyframes upNeonPulse {
   0%, 100% {
     box-shadow:
-      0 0 0 1px rgba(56, 189, 248, 0.42),
-      0 0 26px -5px rgba(34, 211, 238, 0.48),
-      0 0 38px -12px rgba(245, 158, 11, 0.42),
-      0 16px 36px -10px rgba(10, 22, 51, 0.5);
+      0 14px 36px -10px rgba(8, 17, 38, 0.45),
+      0 0 18px -4px rgba(56, 189, 248, 0.4),
+      0 0 0 1px rgba(56, 189, 248, 0.35);
   }
   50% {
     box-shadow:
-      0 0 0 1px rgba(245, 158, 11, 0.62),
-      0 0 32px -4px rgba(255, 153, 51, 0.52),
-      0 0 42px -10px rgba(34, 211, 238, 0.48),
-      0 18px 40px -10px rgba(10, 22, 51, 0.6);
+      0 18px 42px -10px rgba(8, 17, 38, 0.55),
+      0 0 30px -3px rgba(56, 189, 248, 0.62),
+      0 0 0 1px rgba(56, 189, 248, 0.58);
   }
 }
 
-/* Precision Neon Lighting Accents */
+@keyframes upNeonShimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+@keyframes upNeonCorePulse {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.04);
+  }
+}
+
 .up-neon-rim {
   box-shadow:
-    0 0 0 1px rgba(56, 189, 248, 0.4),
-    0 0 26px -5px rgba(6, 182, 212, 0.48),
-    0 14px 34px -10px rgba(10, 22, 51, 0.48);
+    0 14px 34px -10px rgba(8, 17, 38, 0.38),
+    0 0 22px -4px rgba(56, 189, 248, 0.42),
+    0 0 0 1px rgba(56, 189, 248, 0.34);
 }
 
 .up-neon-pulse {
-  animation: upNeonPulse 4.5s ease-in-out infinite;
+  animation: upNeonPulse 3.6s ease-in-out infinite;
 }
 
 .up-neon-cyan {
   box-shadow:
-    0 0 0 1px rgba(34, 211, 238, 0.46),
-    0 0 22px -4px rgba(6, 182, 212, 0.48),
-    0 10px 26px -8px rgba(15, 23, 42, 0.3);
+    0 10px 26px -6px rgba(6, 182, 212, 0.42),
+    0 0 20px -3px rgba(0, 229, 255, 0.46),
+    0 0 0 1px rgba(56, 189, 248, 0.45);
 }
 
 .up-gold-rim {
   box-shadow:
-    0 0 0 1px rgba(245, 158, 11, 0.58),
-    0 0 28px -4px rgba(255, 153, 51, 0.48),
-    0 12px 32px -10px rgba(120, 53, 15, 0.34);
+    0 10px 28px -6px rgba(245, 158, 11, 0.45),
+    0 0 22px -4px rgba(251, 191, 36, 0.5),
+    0 0 0 1px rgba(253, 224, 71, 0.42);
 }
 
 .up-neon-emerald {
   box-shadow:
-    0 0 0 1px rgba(16, 185, 129, 0.44),
-    0 0 22px -5px rgba(19, 136, 8, 0.38),
-    0 10px 26px -8px rgba(6, 78, 59, 0.25);
+    0 6px 22px -6px rgba(16, 185, 129, 0.35),
+    0 0 18px -4px rgba(16, 185, 129, 0.42),
+    0 0 0 1px rgba(52, 211, 153, 0.4);
 }
 
 .up-neon-edge {
@@ -257,120 +340,167 @@
 .up-neon-edge::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.35px;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1.5px;
   background: linear-gradient(
-    135deg,
-    rgba(255, 153, 51, 0.78),
-    rgba(34, 211, 238, 0.62) 50%,
-    rgba(19, 136, 8, 0.72)
+    90deg,
+    transparent,
+    rgba(56, 189, 248, 0.85) 30%,
+    rgba(251, 191, 36, 0.9) 55%,
+    rgba(56, 189, 248, 0.85) 75%,
+    transparent
   );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
   pointer-events: none;
+  z-index: 15;
 }
 
+.up-neon-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.up-neon-shimmer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    rgba(56, 189, 248, 0.16),
+    transparent
+  );
+  animation: upNeonShimmerSweep 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* Crisp Luminous Neon Typography (subtle optical bloom, high contrast) */
 .up-neon-text-gold {
-  text-shadow: 0 0 20px rgba(245, 158, 11, 0.52);
+  text-shadow:
+    0 0 14px rgba(251, 191, 36, 0.5),
+    0 0 28px rgba(245, 158, 11, 0.24);
+}
+
+.up-neon-text-gold-strong {
+  text-shadow:
+    0 0 12px rgba(253, 224, 71, 0.68),
+    0 0 28px rgba(245, 158, 11, 0.38);
 }
 
 .up-neon-text-cyan {
-  text-shadow: 0 0 18px rgba(34, 211, 238, 0.46);
+  text-shadow:
+    0 0 12px rgba(56, 189, 248, 0.65),
+    0 0 26px rgba(6, 182, 212, 0.32);
 }
 
-/* Uttar Pradesh Cultural Motifs: Tiranga Ribbon & Lucknowi Chikankari Jali Lattice */
+.up-neon-text-blue {
+  text-shadow:
+    0 0 14px rgba(56, 189, 248, 0.55),
+    0 0 28px rgba(37, 99, 235, 0.38);
+}
+
+/* Illuminated Ceremonial Tricolour Neon Filament Bar */
 .up-tiranga-bar {
-  height: 3.5px;
+  height: 3px;
   background: linear-gradient(
     90deg,
-    #ff9933 0%,
-    #ff9933 32%,
-    #ffffff 34%,
+    #ff7b00 0%,
+    #ffb703 31%,
+    #e0f2fe 46%,
     #38bdf8 50%,
-    #ffffff 66%,
-    #138808 68%,
-    #138808 100%
+    #e0f2fe 54%,
+    #10b981 69%,
+    #22c55e 100%
   );
-  box-shadow: 0 1px 10px rgba(255, 153, 51, 0.32);
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 0.45),
+    0 0 18px rgba(245, 158, 11, 0.25);
 }
 
+/* Subtle Architectural Surface Mesh + Ambient Neon Radiance */
 .up-desi-jaali {
   background-image:
-    radial-gradient(circle at 24px 24px, rgba(245, 158, 11, 0.13) 1.5px, transparent 1.6px),
-    radial-gradient(circle at 0 0, rgba(29, 78, 216, 0.08) 1.3px, transparent 1.4px),
-    linear-gradient(135deg, rgba(255, 153, 51, 0.025) 25%, transparent 25%),
-    linear-gradient(225deg, rgba(19, 136, 8, 0.02) 25%, transparent 25%);
-  background-size: 48px 48px, 48px 48px, 48px 48px, 48px 48px;
+    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.07), transparent 34%),
+    radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.036) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
 }
 
 .dark .up-desi-jaali {
   background-image:
-    radial-gradient(circle at 24px 24px, rgba(245, 158, 11, 0.11) 1.5px, transparent 1.6px),
-    radial-gradient(circle at 0 0, rgba(34, 211, 238, 0.1) 1.3px, transparent 1.4px),
-    linear-gradient(135deg, rgba(34, 211, 238, 0.03) 25%, transparent 25%),
-    linear-gradient(225deg, rgba(255, 153, 51, 0.025) 25%, transparent 25%);
-  background-size: 48px 48px, 48px 48px, 48px 48px, 48px 48px;
+    radial-gradient(circle at 14% 6%, rgba(56, 189, 248, 0.14), transparent 38%),
+    radial-gradient(circle at 86% 10%, rgba(245, 158, 11, 0.11), transparent 36%),
+    radial-gradient(circle at 50% 65%, rgba(37, 99, 235, 0.1), transparent 48%),
+    radial-gradient(circle at 1px 1px, rgba(56, 189, 248, 0.07) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
 }
 
-/* Custom sleek Material 3 slider (touch-optimized for mobile phones) */
+/* Material Design 3 + Neon Illuminated Range Slider */
 input[type="range"].up-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 10px;
+  height: 8px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(255, 153, 51, 0.28), rgba(29, 78, 216, 0.25));
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.35), rgba(56, 189, 248, 0.42), rgba(37, 99, 235, 0.35));
   outline: none;
   touch-action: pan-y;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.2);
 }
 
 .dark input[type="range"].up-slider {
-  background: linear-gradient(90deg, rgba(255, 153, 51, 0.22), rgba(34, 211, 238, 0.22));
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.34), rgba(0, 229, 255, 0.4), rgba(59, 130, 246, 0.35));
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
 }
 
 input[type="range"].up-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #ff9933, #1d4ed8 58%, #06b6d4);
-  border: 3px solid #ffffff;
+  background: linear-gradient(135deg, #06b6d4, #1d4ed8);
+  border: 2.5px solid #ffffff;
   box-shadow:
-    0 0 0 3px rgba(6, 182, 212, 0.24),
-    0 4px 14px rgba(29, 78, 216, 0.45);
+    0 2px 8px rgba(15, 23, 42, 0.32),
+    0 0 14px rgba(56, 189, 248, 0.72);
   cursor: pointer;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease;
 }
 
 input[type="range"].up-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+  transform: scale(1.14);
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.35),
+    0 0 20px rgba(0, 229, 255, 0.9);
 }
 
 input[type="range"].up-slider::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #ff9933, #1d4ed8 58%, #06b6d4);
-  border: 3px solid #ffffff;
+  background: linear-gradient(135deg, #06b6d4, #1d4ed8);
+  border: 2.5px solid #ffffff;
   box-shadow:
-    0 0 0 3px rgba(6, 182, 212, 0.24),
-    0 4px 14px rgba(29, 78, 216, 0.45);
+    0 2px 8px rgba(15, 23, 42, 0.32),
+    0 0 14px rgba(56, 189, 248, 0.72);
   cursor: pointer;
 }
 
-/* Executive glass surface utility */
+/* Material Frosted Glass Elevated Surface */
 .up-glass-surface {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
 .dark .up-glass-surface {
-  background: rgba(11, 22, 49, 0.88);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(11, 20, 40, 0.84);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
 
 /* Clean horizontal scroll rails on mobile without visible scrollbar bars */
@@ -392,57 +522,18 @@ input[type="range"].up-slider::-moz-range-thumb {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* 3D Moving Neon Blue Line Around Square/Card Perimeter */
-@keyframes upBlueLineOrbit {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
+/* ============================================================================
+   3D DOUGHNUT CHART AMBIENT GYROSCOPIC MOTION & NEON ORBIT RINGS
+   ============================================================================ */
 @keyframes upPieAmbient3d {
   0%, 100% {
-    transform: rotateX(12deg) rotateY(-8deg) translateY(0px);
+    transform: rotateX(11deg) rotateY(-7deg) translateY(0px);
   }
-  25% {
-    transform: rotateX(15deg) rotateY(7deg) translateY(-4px);
+  33% {
+    transform: rotateX(15deg) rotateY(5deg) translateY(-4px);
   }
-  50% {
-    transform: rotateX(9deg) rotateY(9deg) translateY(-2px);
-  }
-  75% {
-    transform: rotateX(14deg) rotateY(-6deg) translateY(-5px);
-  }
-}
-
-@keyframes upPrizeCardFloat {
-  0%, 100% {
-    transform: perspective(1200px) rotateX(2deg) rotateY(-1.8deg) translateY(0px);
-  }
-  50% {
-    transform: perspective(1200px) rotateX(-1.5deg) rotateY(1.8deg) translateY(-4px);
-  }
-}
-
-@keyframes upNeonRingSpin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes upNeonCorePulse {
-  0%, 100% {
-    opacity: 0.65;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.03);
+  66% {
+    transform: rotateX(8deg) rotateY(8deg) translateY(-2px);
   }
 }
 
@@ -452,42 +543,72 @@ input[type="range"].up-slider::-moz-range-thumb {
   will-change: transform;
 }
 
+@keyframes upGentleSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 .up-pie-orbit-ring {
-  animation: upNeonRingSpin 9s linear infinite;
+  animation: upGentleSpin 14s linear infinite;
   will-change: transform;
 }
 
 .up-pie-orbit-ring-reverse {
-  animation: upNeonRingSpin 14s linear infinite reverse;
+  animation: upGentleSpin 22s linear infinite reverse;
   will-change: transform;
 }
 
 .up-neon-core-pulse {
   animation: upNeonCorePulse 3.6s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
-/* 3D Neon Blue Traveling Border Container */
+/* ============================================================================
+   ANIMATED NEON LIGHT-TRACE PERIMETER SHELLS (PREMIUM OPTICAL BEAMS)
+   ============================================================================ */
+@keyframes upBeamSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
 .up-blue-trace-shell {
   position: relative;
   border-radius: 1.5rem;
-  padding: 2.5px;
+  padding: 2px;
   isolation: isolate;
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.45),
+    rgba(37, 99, 235, 0.25) 48%,
+    rgba(251, 191, 36, 0.45)
+  );
   box-shadow:
-    0 0 24px -2px rgba(56, 189, 248, 0.52),
-    0 0 54px -8px rgba(37, 99, 235, 0.5),
-    0 20px 44px -14px rgba(5, 11, 26, 0.72);
+    0 20px 44px -14px rgba(5, 10, 24, 0.6),
+    0 0 32px -8px rgba(56, 189, 248, 0.42),
+    0 0 20px -8px rgba(245, 158, 11, 0.25);
 }
 
 .up-blue-trace-shell-sm {
   position: relative;
   border-radius: 1rem;
-  padding: 2px;
+  padding: 1.5px;
   isolation: isolate;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 229, 255, 0.55),
+    rgba(37, 99, 235, 0.35),
+    rgba(251, 191, 36, 0.55)
+  );
   box-shadow:
-    0 0 20px -2px rgba(56, 189, 248, 0.58),
-    0 0 36px -6px rgba(37, 99, 235, 0.48),
-    0 12px 28px -10px rgba(5, 11, 26, 0.65);
+    0 10px 24px -6px rgba(5, 10, 24, 0.5),
+    0 0 18px -4px rgba(56, 189, 248, 0.4);
 }
 
 .up-blue-trace-track {
@@ -499,131 +620,104 @@ input[type="range"].up-slider::-moz-range-thumb {
   z-index: 0;
 }
 
-/* Primary Razor-Sharp 3D Neon Blue Laser Line Traveling Around Square */
-.up-blue-trace-beam {
+.up-blue-trace-halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(56, 189, 248, 0.22),
+    transparent 65%
+  );
+  filter: blur(12px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.up-blue-trace-beam,
+.up-leader-blue-beam {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 240%;
+  width: 220%;
   aspect-ratio: 1 / 1;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    transparent 210deg,
-    rgba(29, 78, 216, 0.25) 250deg,
-    rgba(37, 99, 235, 0.75) 285deg,
-    #38bdf8 320deg,
-    #7dd3fc 342deg,
-    #e0f2fe 352deg,
-    #00f0ff 357deg,
+    transparent 240deg,
+    rgba(56, 189, 248, 0.45) 285deg,
+    #00e5ff 325deg,
+    #fde047 352deg,
     transparent 360deg
   );
-  animation: upBlueLineOrbit 3.4s linear infinite;
+  animation: upBeamSpin 5.5s linear infinite;
   will-change: transform;
+  pointer-events: none;
 }
 
-/* Secondary Counter-Phase Blue Tail for Continuous 3D Depth */
-.up-blue-trace-beam-twin {
+.up-blue-trace-beam-twin,
+.up-leader-blue-beam-twin {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 240%;
+  width: 220%;
   aspect-ratio: 1 / 1;
   background: conic-gradient(
     from 180deg,
     transparent 0deg,
     transparent 255deg,
-    rgba(59, 130, 246, 0.45) 305deg,
-    rgba(56, 189, 248, 0.92) 340deg,
-    #bae6fd 354deg,
+    rgba(37, 99, 235, 0.45) 300deg,
+    #38bdf8 340deg,
     transparent 360deg
   );
-  animation: upBlueLineOrbit 3.4s linear infinite;
+  animation: upBeamSpin 5.5s linear infinite;
   will-change: transform;
-  opacity: 0.78;
-}
-
-/* Outer Soft Blue Atmospheric Glow Following the Moving Line */
-.up-blue-trace-halo {
-  position: absolute;
-  inset: -6px;
-  border-radius: inherit;
-  overflow: hidden;
-  filter: blur(14px);
-  opacity: 0.72;
   pointer-events: none;
-  z-index: -1;
 }
 
-.up-prize-float {
-  animation: upPrizeCardFloat 6.2s ease-in-out infinite;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.up-neon-text-blue {
-  text-shadow:
-    0 0 12px rgba(56, 189, 248, 0.85),
-    0 0 26px rgba(37, 99, 235, 0.65);
-}
-
-.up-neon-text-gold-strong {
-  text-shadow:
-    0 0 14px rgba(251, 191, 36, 0.8),
-    0 0 32px rgba(245, 158, 11, 0.55);
-}
-
-/* 3D Animated Party Leader Square with Rotating Blue Neon Border */
-@keyframes upLeaderFloat3d {
-  0%, 100% {
-    transform: perspective(900px) rotateX(2.5deg) rotateY(-2.5deg) translateY(0px);
-  }
-  50% {
-    transform: perspective(900px) rotateX(-2deg) rotateY(2.5deg) translateY(-3px);
-  }
-}
-
-.up-leader-float-3d {
-  animation: upLeaderFloat3d 5.6s ease-in-out infinite;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
+/* ============================================================================
+   3D NEON LEADER PORTRAIT SQUARES & SELECTION CARDS
+   ============================================================================ */
 .up-leader-sq-card {
   position: relative;
   border-radius: 1rem;
-  padding: 2.5px;
+  padding: 2px;
   isolation: isolate;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(29, 78, 216, 0.22));
   transform-style: preserve-3d;
   transition:
-    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow:
-    0 0 18px -3px rgba(56, 189, 248, 0.62),
-    0 0 32px -8px rgba(37, 99, 235, 0.52),
-    0 12px 24px -10px rgba(5, 11, 26, 0.65);
+    0 6px 18px -6px rgba(15, 23, 42, 0.25),
+    0 0 14px -6px rgba(56, 189, 248, 0.3);
+}
+
+.dark .up-leader-sq-card {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.42), rgba(37, 99, 235, 0.3));
+  box-shadow:
+    0 8px 22px -6px rgba(0, 0, 0, 0.55),
+    0 0 18px -6px rgba(56, 189, 248, 0.38);
 }
 
 .up-leader-sq-card-selected {
+  background: linear-gradient(135deg, #00e5ff, #2563eb 52%, #fbbf24);
   box-shadow:
-    0 0 0 1px rgba(125, 211, 252, 0.85),
-    0 0 26px -1px rgba(0, 240, 255, 0.8),
-    0 0 44px -6px rgba(37, 99, 235, 0.72),
-    0 16px 32px -10px rgba(5, 11, 26, 0.8);
+    0 12px 28px -6px rgba(37, 99, 235, 0.46),
+    0 0 24px -3px rgba(0, 229, 255, 0.62);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .up-leader-sq-card:hover {
-    transform: perspective(950px) translateY(-6px) rotateX(5deg) rotateY(-3deg) scale(1.025);
+    transform: translateY(-4px) rotateX(5deg) rotateY(-4deg) scale(1.03);
     box-shadow:
-      0 0 26px -1px rgba(0, 240, 255, 0.78),
-      0 0 42px -6px rgba(37, 99, 235, 0.68),
-      0 18px 34px -10px rgba(5, 11, 26, 0.78);
+      0 16px 30px -8px rgba(15, 23, 42, 0.35),
+      0 0 24px -3px rgba(56, 189, 248, 0.56);
   }
 }
 
 .up-leader-sq-card:active {
-  transform: scale(0.97);
+  transform: scale(0.975);
 }
 
 .up-leader-sq-avatar {
@@ -631,156 +725,89 @@ input[type="range"].up-slider::-moz-range-thumb {
   border-radius: 0.75rem;
   padding: 2px;
   isolation: isolate;
-  transform-style: preserve-3d;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.65), rgba(37, 99, 235, 0.45), rgba(251, 191, 36, 0.65));
   transition:
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow:
-    0 0 14px -2px rgba(56, 189, 248, 0.72),
-    0 0 24px -5px rgba(37, 99, 235, 0.58),
-    0 6px 14px -4px rgba(5, 11, 26, 0.55);
+    0 4px 14px -3px rgba(15, 23, 42, 0.34),
+    0 0 14px -4px rgba(56, 189, 248, 0.48);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .up-leader-sq-avatar:hover {
-    transform: perspective(700px) translateY(-3px) rotateX(6deg) rotateY(-5deg) scale(1.08);
+    transform: translateY(-2px) scale(1.06) rotateY(-5deg);
     box-shadow:
-      0 0 20px 0px rgba(0, 240, 255, 0.9),
-      0 0 32px -4px rgba(37, 99, 235, 0.72),
-      0 10px 20px -6px rgba(5, 11, 26, 0.7);
+      0 8px 18px -4px rgba(15, 23, 42, 0.4),
+      0 0 20px -2px rgba(0, 229, 255, 0.65);
   }
 }
 
-.up-leader-blue-beam {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 240%;
-  aspect-ratio: 1 / 1;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 185deg,
-    rgba(29, 78, 216, 0.4) 235deg,
-    rgba(37, 99, 235, 0.85) 280deg,
-    #38bdf8 318deg,
-    #7dd3fc 340deg,
-    #e0f2fe 352deg,
-    #00f0ff 357deg,
-    transparent 360deg
-  );
-  animation: upBlueLineOrbit 2.8s linear infinite;
-  will-change: transform;
-}
-
-.up-leader-blue-beam-twin {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 240%;
-  aspect-ratio: 1 / 1;
-  background: conic-gradient(
-    from 180deg,
-    transparent 0deg,
-    transparent 245deg,
-    rgba(37, 99, 235, 0.55) 295deg,
-    rgba(56, 189, 248, 0.95) 338deg,
-    #bae6fd 354deg,
-    transparent 360deg
-  );
-  animation: upBlueLineOrbit 2.8s linear infinite;
-  will-change: transform;
-  opacity: 0.85;
-}
-
-/* Green Rotating Inner Outline for Selected Party, Alliance & Constituency Candidate Boxes */
+/* Luminous Neon Emerald Selection Ring & Animated Trace Beam */
 .up-green-inner-glow {
   position: absolute;
   pointer-events: none;
   z-index: 5;
   box-shadow:
-    inset 0 0 14px rgba(34, 197, 94, 0.34),
-    inset 0 0 3px rgba(74, 222, 128, 0.5);
+    inset 0 0 0 2px rgba(16, 185, 129, 0.9),
+    inset 0 0 18px rgba(16, 185, 129, 0.36);
 }
 
 .up-green-inner-outline {
   position: absolute;
-  padding: var(--up-green-stroke, 2.5px);
-  overflow: hidden;
   pointer-events: none;
   z-index: 25;
-  background: rgba(34, 197, 94, 0.28);
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
+  border: 2px solid #10b981;
+  box-shadow:
+    0 0 14px rgba(16, 185, 129, 0.62),
+    inset 0 0 10px rgba(52, 211, 153, 0.35);
 }
 
 .up-green-inner-beam {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 260%;
+  width: 220%;
   aspect-ratio: 1 / 1;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    transparent 175deg,
-    rgba(22, 163, 74, 0.45) 225deg,
-    #16a34a 270deg,
-    #22c55e 305deg,
-    #4ade80 332deg,
-    #bbf7d0 348deg,
-    #00ff88 356deg,
+    transparent 245deg,
+    rgba(16, 185, 129, 0.45) 295deg,
+    #34d399 338deg,
+    #a7f3d0 355deg,
     transparent 360deg
   );
-  animation: upBlueLineOrbit 2.4s linear infinite;
-  will-change: transform;
+  animation: upBeamSpin 4.2s linear infinite;
+  pointer-events: none;
 }
 
 .up-green-inner-beam-twin {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 260%;
+  width: 220%;
   aspect-ratio: 1 / 1;
   background: conic-gradient(
     from 180deg,
     transparent 0deg,
-    transparent 230deg,
-    rgba(22, 163, 74, 0.5) 280deg,
-    #22c55e 322deg,
-    #86efac 348deg,
-    #00ff88 356deg,
+    transparent 265deg,
+    rgba(16, 185, 129, 0.35) 315deg,
+    #10b981 348deg,
     transparent 360deg
   );
-  animation: upBlueLineOrbit 2.4s linear infinite;
-  will-change: transform;
-  opacity: 0.9;
+  animation: upBeamSpin 4.2s linear infinite;
+  pointer-events: none;
 }
 
+/* ============================================================================
+   REDUCED MOTION ACCESSIBILITY COMPLIANCE
+   ============================================================================ */
 @media (prefers-reduced-motion: reduce) {
-  .up-card-3d,
-  .up-md3-ripple,
-  .up-float-3d,
-  .up-neon-pulse,
-  .up-pie-ambient-3d,
-  .up-pie-orbit-ring,
-  .up-pie-orbit-ring-reverse,
-  .up-neon-core-pulse,
-  .up-blue-trace-beam,
-  .up-blue-trace-beam-twin,
-  .up-prize-float,
-  .up-leader-float-3d,
-  .up-leader-blue-beam,
-  .up-leader-blue-beam-twin,
-  .up-green-inner-beam,
-  .up-green-inner-beam-twin,
-  * {
+  *,
+  *::before,
+  *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }

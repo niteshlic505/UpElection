@@ -27,8 +27,8 @@ export default defineConfig(() => {
           short_name: 'UP Janmat',
           description:
             'Independent Uttar Pradesh 2027 Assembly forecasting app across 403 seats & 75 districts.',
-          theme_color: '#0A1633',
-          background_color: '#050B1A',
+          theme_color: '#081022',
+          background_color: '#070D19',
           display: 'standalone',
           display_override: ['standalone', 'fullscreen'],
           orientation: 'portrait-primary',
@@ -86,8 +86,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like
@@ -115,6 +114,8 @@ export default defineConfig(() => {
       },
     },
     build: {
+      target: 'es2020',
+      sourcemap: false,
       chunkSizeWarningLimit: 1000,
       rollupOptions: {
         output: {

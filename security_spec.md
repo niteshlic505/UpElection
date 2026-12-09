@@ -7,6 +7,7 @@
 4. **Admin RBAC**: Only verified admins (`request.auth.token.email_verified == true` and bootstrapped owner email via Google Sign-In) may write to `/parties`, `/constituencies`, `/candidates`, `/official_results`, `/election_config`, `/admins`, or read/create `/audit_logs`.
 5. **Audit Immutability**: `/audit_logs/{logId}` documents are append-only (`allow update, delete: if false`).
 6. **Temporal Integrity**: All `createdAt` and `updatedAt` timestamps on client writes must equal `request.time` (server timestamp).
+7. **Anonymous Site Visitor Isolation**: `/site_visitors/{visitorId}` stores strictly non-PII visit counts (`visitCount`, dates, `deviceType`) with strict regex ID (`^vis_[a-zA-Z0-9]{12,28}$`), monotonic `visitCount == existing().visitCount + 1` updates, server timestamps, and strictly admin-only `get`/`list`/`delete`.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads (Expected: PERMISSION_DENIED)
 1. **Unauthenticated read of `/users/uid123`**: `auth: null` -> `PERMISSION_DENIED`.

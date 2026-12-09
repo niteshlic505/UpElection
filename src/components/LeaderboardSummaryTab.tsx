@@ -265,29 +265,29 @@ export const LeaderboardSummaryTab: React.FC<LeaderboardSummaryTabProps> = ({
     setSubmitMessage(
       isSignedIn
         ? isHi
-          ? 'आपका 2027 UP Janmat पूर्वानुमान सबमिट होकर Firebase क्लाउड में सिंक हो गया है।'
-          : 'Your 2027 UP Janmat forecast has been marked as submitted and synced to Firebase Cloud.'
+          ? 'आपका 2027 UP Janmat पूर्वानुमान सफलतापूर्वक सबमिट और सुरक्षित हो गया है।'
+          : 'Your 2027 UP Janmat forecast has been submitted and saved.'
         : isHi
-        ? 'लोकल रूप से सहेजा गया। क्लाउड पर सबमिट करने के लिए मोबाइल OTP या Google से साइन इन करें।'
-        : 'Forecast saved locally. Sign in with Mobile OTP or Google to submit to Firebase Cloud.',
+        ? 'अस्थायी रूप से सहेजा गया। अपना पूर्वानुमान सबमिट करने के लिए मोबाइल OTP या Google से साइन इन करें।'
+        : 'Forecast saved on this device. Sign in with Mobile OTP or Google to submit your entry.',
     );
   };
 
   return (
     <div className="space-y-5">
-      {/* Segmented Switch: Leaderboard | My Summary */}
-      <div className="rounded-2xl bg-white/95 dark:bg-[#0C1732]/95 backdrop-blur-md border border-amber-500/20 dark:border-cyan-400/20 p-1.5 up-md3-elev-1 max-w-md mx-auto">
+      {/* Material Design 3 Segmented Switch: Leaderboard | My Summary */}
+      <div className="rounded-2xl up-md3-surface p-1.5 max-w-md mx-auto">
         <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={() => setSubView('leaderboard')}
             className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-display font-bold flex items-center justify-center gap-2 transition-all up-md3-ripple cursor-pointer ${
               subView === 'leaderboard'
-                ? 'bg-[#0A1633] dark:bg-[#1D4ED8] text-white up-neon-rim'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-gradient-to-r from-[#0A1633] via-[#173A8A] to-[#0E7490] text-white up-neon-cyan'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/8'
             }`}
           >
-            <Trophy className="w-4 h-4 text-[#F59E0B]" />
+            <Trophy className={`w-4 h-4 ${subView === 'leaderboard' ? 'text-amber-300' : 'text-amber-500'}`} />
             <span>{t.tabLeaderboard}</span>
           </button>
 
@@ -296,11 +296,11 @@ export const LeaderboardSummaryTab: React.FC<LeaderboardSummaryTabProps> = ({
             onClick={() => setSubView('summary')}
             className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-display font-bold flex items-center justify-center gap-2 transition-all up-md3-ripple cursor-pointer ${
               subView === 'summary'
-                ? 'bg-[#0A1633] dark:bg-[#1D4ED8] text-white up-neon-rim'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-gradient-to-r from-[#0A1633] via-[#173A8A] to-[#0E7490] text-white up-neon-cyan'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/8'
             }`}
           >
-            <PieIcon className="w-4 h-4 text-cyan-400" />
+            <PieIcon className={`w-4 h-4 ${subView === 'summary' ? 'text-cyan-300' : 'text-slate-500 dark:text-slate-400'}`} />
             <span>{t.tabSummary}</span>
           </button>
         </div>
@@ -317,11 +317,11 @@ export const LeaderboardSummaryTab: React.FC<LeaderboardSummaryTabProps> = ({
 
       {subView === 'leaderboard' ? (
         <div className="space-y-5">
-          {/* Official Contest Scoring Rules Card (Always Visible) */}
-          <div className="rounded-3xl bg-white/95 dark:bg-[#0C1732]/95 backdrop-blur-md border border-amber-500/30 dark:border-cyan-400/25 p-5 sm:p-6 up-md3-elev-1 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          {/* Material Design 3 Official Contest Scoring Rules Card */}
+          <div className="rounded-3xl up-md3-surface up-neon-edge p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-cyan-400/15">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-amber-50 dark:from-amber-500/25 dark:to-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(245,158,11,0.28)]">
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
@@ -335,16 +335,16 @@ export const LeaderboardSummaryTab: React.FC<LeaderboardSummaryTabProps> = ({
                   </p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                 <Lock className="w-3.5 h-3.5" />
-                {isHi ? 'केवल यूनिक ID · नाम पूर्णतः गोपनीय' : 'Unique ID Only · Names Hidden'}
-              </span>
+                <span>{isHi ? 'केवल यूनिक ID · नाम पूर्णतः गोपनीय' : 'Unique ID Only · Names Hidden'}</span>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-2xl p-3.5 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 up-stage-3d">
+              <div className="rounded-2xl p-3.5 bg-blue-50/75 dark:bg-blue-950/45 border border-blue-200/80 dark:border-cyan-400/25 up-card-3d">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-cyan-300">
                     {isHi ? 'प्रत्येक अनुमान' : 'Every Prediction'}
                   </span>
                   <span className="font-mono-num font-extrabold text-base text-blue-700 dark:text-cyan-300">
@@ -358,7 +358,7 @@ export const LeaderboardSummaryTab: React.FC<LeaderboardSummaryTabProps> = ({
                 </p>
               </div>
 
-              <div className="rounded-2xl p-3.5 bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60">
+              <div className="rounded-2xl p-3.5 bg-emerald-50/75 dark:bg-emerald-950/45 border border-emerald-200/80 dark:border-emerald-400/25 up-card-3d">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                     {isHi ? 'सही विजेता उम्मीदवार' : 'Winning Candidate'}
@@ -374,7 +374,7 @@ export const LeaderboardSummaryTab: React.FC<LeaderboardSummaryTabProps> = ({
                 </p>
               </div>
 
-              <div className="rounded-2xl p-3.5 bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60">
+              <div className="rounded-2xl p-3.5 bg-amber-50/75 dark:bg-amber-950/45 border border-amber-200/80 dark:border-amber-400/25 up-card-3d">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                     {isHi ? 'पार्टी सीट (±10 रेंज)' : 'Party Seats (±10 Range)'}
@@ -390,7 +390,7 @@ export const LeaderboardSummaryTab: React.FC<LeaderboardSummaryTabProps> = ({
                 </p>
               </div>
 
-              <div className="rounded-2xl p-3.5 bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/60">
+              <div className="rounded-2xl p-3.5 bg-purple-50/75 dark:bg-purple-950/45 border border-purple-200/80 dark:border-purple-400/25 up-card-3d">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
                     {isHi ? 'गठबंधन सीट (±10 रेंज)' : 'Alliance Seats (±10 Range)'}
@@ -408,24 +408,28 @@ export const LeaderboardSummaryTab: React.FC<LeaderboardSummaryTabProps> = ({
             </div>
           </div>
 
-          {/* 3D Neon Anonymous Podium Navy Card */}
-          <div className="rounded-3xl text-white p-5 sm:p-7 shadow-xl bg-gradient-to-br from-[#08122C] via-[#0F2250] to-[#132C66] up-neon-rim up-neon-edge">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          {/* Luminous 3D Anonymous Podium Card */}
+          <div className="rounded-3xl text-white p-5 sm:p-7 bg-gradient-to-br from-[#071128] via-[#0E1F46] to-[#0A1736] border border-cyan-400/25 up-neon-rim up-neon-edge relative overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-44 rounded-full bg-cyan-400/18 blur-3xl"
+            />
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-6">
               <div>
                 <div className="flex items-center gap-2">
-                  <Crown className="w-5 h-5 text-[#F59E0B]" />
-                  <h2 className="font-display font-bold text-lg text-[#F59E0B]">
+                  <Crown className="w-5 h-5 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.7)]" />
+                  <h2 className="font-display font-bold text-lg text-white up-neon-text-cyan">
                     {t.openBoardTitle}
                   </h2>
                 </div>
-                <p className="text-xs text-blue-200/85 mt-0.5">
+                <p className="text-xs text-cyan-100/80 mt-0.5">
                   {isHi
                     ? 'यूनिक पहचान संख्या (ID) द्वारा 100% गोपनीय रैंकिंग · सर्वाधिक अंक = विजेता'
                     : '100% Anonymous Rankings by Unique Identification Number · Highest Total Points Wins'}
                 </p>
               </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-mono-num text-cyan-200">
-                <Users className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <div className="inline-flex items-center gap-2 text-xs font-mono-num font-semibold text-amber-300 up-neon-text-gold">
+                <Users className="w-3.5 h-3.5" />
                 <span>
                   {rankedBoard.length}{' '}
                   {isHi ? 'पंजीकृत प्रतियोगी' : rankedBoard.length === 1 ? 'Contestant' : 'Contestants'}

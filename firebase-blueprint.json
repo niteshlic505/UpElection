@@ -514,6 +514,47 @@
         }
       },
       "required": ["uid", "grantedAt"]
+    },
+    "SiteVisitor": {
+      "title": "SiteVisitor",
+      "description": "Anonymous site visitor session counter (no PII). Write-only by browsers, readable exclusively by verified admins.",
+      "type": "object",
+      "properties": {
+        "visitorId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 32,
+          "pattern": "^vis_[a-zA-Z0-9]{12,28}$"
+        },
+        "visitCount": {
+          "type": "integer"
+        },
+        "firstVisitedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "lastVisitedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["mobile", "desktop", "tablet"]
+        },
+        "firstVisitedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastVisitedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["visitorId", "visitCount", "firstVisitedDate", "lastVisitedDate", "deviceType", "firstVisitedAt", "lastVisitedAt"]
     }
   },
   "firestore": {
@@ -560,6 +601,10 @@
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Database-backed admin RBAC lookup."
+    },
+    "/site_visitors/{visitorId}": {
+      "schema": { "$ref": "#/entities/SiteVisitor" },
+      "description": "Anonymous site visitor counter readable only by verified admins."
     }
   }
 }

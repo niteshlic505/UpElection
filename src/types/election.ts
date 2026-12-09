@@ -182,3 +182,15 @@ export interface AuditLogRecord {
   summary: string;
   createdAt?: unknown;
 }
+
+export interface SiteVisitorRecord {
+  visitorId: string;
+  visitCount: number;
+  firstVisitedDate: string;
+  lastVisitedDate: string;
+  deviceType: 'mobile' | 'desktop' | 'tablet';
+  firstVisitedAt?: unknown;
+  lastVisitedAt?: unknown;
+}
+
+

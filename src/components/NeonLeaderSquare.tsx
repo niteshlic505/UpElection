@@ -22,32 +22,26 @@ export const NeonLeaderSquare: React.FC<NeonLeaderSquareProps> = ({
   alt,
   title,
   fallbackCode,
-  accentColor = '#38BDF8',
+  accentColor = '#1D4ED8',
   size = 'md',
   phaseIndex = 0,
-  float3d = true,
+  float3d = false,
 }) => {
-  const beamDelay = `${-((phaseIndex % 8) * 0.35).toFixed(2)}s`;
-  const floatDelay = `${-((phaseIndex % 6) * 0.7).toFixed(2)}s`;
+  const delayStyle = float3d
+    ? ({ '--leader-delay': `${(phaseIndex % 6) * 0.45}s` } as React.CSSProperties)
+    : undefined;
 
   return (
     <div
       title={title || alt}
-      className={`up-leader-sq-avatar shrink-0 ${SIZE_CLASSES[size]} ${
-        float3d ? 'up-leader-float-3d' : ''
-      }`}
-      style={{
-        animationDelay: float3d ? floatDelay : undefined,
-      }}
+      style={delayStyle}
+      className={`up-leader-sq-avatar shrink-0 ${float3d ? 'up-leader-float-3d' : ''} ${SIZE_CLASSES[size]}`}
     >
-      {/* Rotating 3D Blue Neon Light Around the Square Perimeter */}
       <div aria-hidden="true" className="up-blue-trace-track">
-        <div className="up-leader-blue-beam" style={{ animationDelay: beamDelay }} />
-        <div className="up-leader-blue-beam-twin" style={{ animationDelay: beamDelay }} />
+        <div className="up-leader-blue-beam" />
+        <div className="up-leader-blue-beam-twin" />
       </div>
-
-      {/* Inner Crisp Square Leader Portrait */}
-      <div className="relative z-10 w-full h-full rounded-[10px] overflow-hidden bg-[#071432] ring-1 ring-inset ring-cyan-200/35">
+      <div className="relative z-10 w-full h-full rounded-[10px] overflow-hidden bg-[#071128] ring-1 ring-inset ring-cyan-200/30">
         {src ? (
           <img
             src={src}
@@ -57,19 +51,14 @@ export const NeonLeaderSquare: React.FC<NeonLeaderSquareProps> = ({
           />
         ) : (
           <div
-            className="w-full h-full flex items-center justify-center text-[10px] font-display font-extrabold text-white"
+            className="w-full h-full flex items-center justify-center text-[10px] font-display font-bold text-white"
             style={{
-              background: `linear-gradient(135deg, ${accentColor}cc, #071432)`,
+              background: `linear-gradient(135deg, ${accentColor}dd, #071128)`,
             }}
           >
             {fallbackCode || alt.slice(0, 3)}
           </div>
         )}
-        {/* Subtle 3D Specular Gloss Reflection */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-cyan-200/20 pointer-events-none"
-        />
       </div>
     </div>
   );

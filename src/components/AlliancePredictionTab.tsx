@@ -175,11 +175,11 @@ export const AlliancePredictionTab: React.FC<AlliancePredictionTabProps> = ({
     setSaveBanner(
       isSignedIn
         ? language === 'hi'
-          ? `${totalAllocated} / ${TOTAL_UP_SEATS} गठबंधन सीट बैंड Firebase क्लाउड में सहेजे गए।`
-          : `Saved ${totalAllocated} / ${TOTAL_UP_SEATS} alliance seat bands to Firebase Cloud.`
+          ? `${totalAllocated} / ${TOTAL_UP_SEATS} गठबंधन सीट बैंड सफलतापूर्वक सहेजे गए।`
+          : `Saved ${totalAllocated} / ${TOTAL_UP_SEATS} alliance seat bands.`
         : language === 'hi'
-        ? 'लोकल रूप से सहेजा गया। क्लाउड सिंक के लिए मोबाइल OTP या Google से साइन इन करें।'
-        : 'Saved locally. Sign in with Mobile OTP or Google to sync to Firebase Cloud.',
+        ? 'अस्थायी रूप से सहेजा गया। अपना पूर्वानुमान सुरक्षित करने के लिए मोबाइल OTP या Google से साइन इन करें।'
+        : 'Saved on this device. Sign in with Mobile OTP or Google to save your forecast.',
     );
   };
 

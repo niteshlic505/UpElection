@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Database,
   Download,
+  Eye,
   GitMerge,
   Lock,
   MapPin,
@@ -20,6 +21,7 @@ import {
   Shield,
   Trash2,
   Upload,
+  UserCheck,
   Users,
   Vote,
 } from 'lucide-react';
@@ -32,6 +34,7 @@ import {
   LeaderboardEntry,
   OfficialResultRecord,
   PartyConfig,
+  SiteVisitorRecord,
   UserPredictionData,
   UserProfileData,
 } from '../types/election';
@@ -49,6 +52,7 @@ import {
 import { parseCandidatesCsv, parseSeatsCsv } from '../utils/csvParser';
 import { getPublicContestantId } from '../utils/uniqueId';
 import { calculatePredictionPoints } from '../utils/scoring';
+import { getTodayIstDateString } from '../utils/visitorTracking';
 
 interface AdminDashboardProps {
   adminEmail?: string;
@@ -60,6 +64,7 @@ interface AdminDashboardProps {
   leaderboard: LeaderboardEntry[];
   allUsers: UserProfileData[];
   allUserPredictions: UserPredictionData[];
+  siteVisitors: SiteVisitorRecord[];
   auditLogs: AuditLogRecord[];
   onImportSeatsCsv: (csvText: string) => Promise<number>;
   onSaveCandidate: (cand: CandidateRecord) => Promise<void>;
@@ -92,6 +97,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   leaderboard,
   allUsers,
   allUserPredictions,
+  siteVisitors,
   auditLogs,
   onImportSeatsCsv,
   onSaveCandidate,
@@ -165,7 +171,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setErrorMsg('No valid constituency rows detected. Ensure columns include ac_no, name, winner_name, winner_party.');
       } else {
         const count = await onImportSeatsCsv(text);
-        notify(`Imported and synced ${count} constituency records to Firestore.`);
+        notify(`Imported and saved ${count} constituency records.`);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to parse CSV.');
@@ -440,6 +446,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       totalPointsAwarded,
     };
   }, [joinedUsers]);
+
+  const visitorMetrics = useMemo(() => {
+    const todayIst = getTodayIstDateString();
+    const uniqueVisitors = siteVisitors.length;
+    const totalVisits = siteVisitors.reduce((sum, v) => sum + (Number(v.visitCount) || 1), 0);
+    const todayVisitors = siteVisitors.filter((v) => v.lastVisitedDate === todayIst).length;
+    const newTodayVisitors = siteVisitors.filter((v) => v.firstVisitedDate === todayIst).length;
+    const mobileVisitors = siteVisitors.filter((v) => v.deviceType === 'mobile').length;
+    const desktopVisitors = siteVisitors.filter((v) => v.deviceType === 'desktop').length;
+    const tabletVisitors = siteVisitors.filter((v) => v.deviceType === 'tablet').length;
+    const signedUpCount = registrationMetrics.totalRegistered;
+    const conversionBase = Math.max(uniqueVisitors, signedUpCount);
+    const signUpConversionPct =
+      conversionBase > 0 ? Math.min(100, Math.round((signedUpCount / conversionBase) * 100)) : 0;
+
+    return {
+      uniqueVisitors,
+      totalVisits,
+      todayVisitors,
+      newTodayVisitors,
+      mobileVisitors,
+      desktopVisitors,
+      tabletVisitors,
+      signedUpCount,
+      signUpConversionPct,
+    };
+  }, [siteVisitors, registrationMetrics.totalRegistered]);
 
   const filteredJoinedUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();
@@ -987,6 +1020,101 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {section === 'overview' && (
         <div className="space-y-5">
+          {/* Primary Site Traffic & Sign-Up Hero Metrics */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Users Visiting Site Card */}
+            <div className="rounded-3xl bg-gradient-to-br from-[#091635] via-[#0F2458] to-[#12337A] text-white p-5 sm:p-6 shadow-lg border border-cyan-400/25 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Live Site Traffic</span>
+                  </div>
+                  <h3 className="font-display font-bold text-base sm:text-lg text-white mt-0.5">
+                    Users Visiting Site
+                  </h3>
+                </div>
+                <span className="px-2.5 py-1 rounded-xl bg-cyan-400/15 border border-cyan-300/30 text-[11px] font-mono-num font-bold text-cyan-200">
+                  Today: {visitorMetrics.todayVisitors}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+                  <div className="font-mono-num font-extrabold text-3xl text-white">
+                    {visitorMetrics.uniqueVisitors}
+                  </div>
+                  <div className="text-[11px] text-blue-100/90 font-semibold mt-0.5">
+                    Unique Visitors
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+                  <div className="font-mono-num font-extrabold text-3xl text-cyan-300">
+                    {visitorMetrics.totalVisits}
+                  </div>
+                  <div className="text-[11px] text-blue-100/90 font-semibold mt-0.5">
+                    Total Site Visits
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-blue-100/90 pt-1 border-t border-white/10">
+                <span>Mobile: {visitorMetrics.mobileVisitors}</span>
+                <span>Desktop: {visitorMetrics.desktopVisitors}</span>
+                <span>Tablet: {visitorMetrics.tabletVisitors}</span>
+                <span>New Today: {visitorMetrics.newTodayVisitors}</span>
+              </div>
+            </div>
+
+            {/* Users Signed Up Card */}
+            <button
+              type="button"
+              onClick={() => setSection('users')}
+              className="rounded-3xl bg-gradient-to-br from-[#1B1306] via-[#2B1F09] to-[#422D0A] text-white p-5 sm:p-6 shadow-lg border border-amber-400/30 space-y-4 text-left hover:border-amber-300/70 transition-colors cursor-pointer"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Registered Accounts</span>
+                  </div>
+                  <h3 className="font-display font-bold text-base sm:text-lg text-white mt-0.5">
+                    Users Signed Up
+                  </h3>
+                </div>
+                <span className="px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-300/35 text-[11px] font-mono-num font-bold text-amber-200">
+                  Sign-Up Rate: {visitorMetrics.signUpConversionPct}%
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+                  <div className="font-mono-num font-extrabold text-3xl text-[#F59E0B]">
+                    {registrationMetrics.totalRegistered}
+                  </div>
+                  <div className="text-[11px] text-amber-100/90 font-semibold mt-0.5">
+                    Total Signed Up Users →
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+                  <div className="font-mono-num font-extrabold text-3xl text-emerald-300">
+                    {registrationMetrics.withPredictions}
+                  </div>
+                  <div className="text-[11px] text-amber-100/90 font-semibold mt-0.5">
+                    Active Forecasters
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-amber-100/90 pt-1 border-t border-white/10">
+                <span>Google: {registrationMetrics.googleCount}</span>
+                <span>Mobile OTP: {registrationMetrics.phoneCount}</span>
+                <span>Submitted: {registrationMetrics.submittedCount}</span>
+                <span>Drafts: {registrationMetrics.draftCount}</span>
+              </div>
+            </button>
+          </div>
+
           {/* Top Executive KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <button
@@ -999,7 +1127,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 {voteAnalytics.totalVoters}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400">
-                Registered Voters ({voteAnalytics.syncedForecasts} Synced Forecasts) →
+                Registered Voters ({voteAnalytics.syncedForecasts} Active Forecasts) →
               </div>
             </button>
 
@@ -1684,8 +1812,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   All User Choices (Alliances, Parties &amp; Candidates)
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Real-time view joined from Firebase <code className="font-mono">/users</code> &amp;{' '}
-                  <code className="font-mono">/user_predictions</code>
+                  Live directory of registered accounts and their submitted election forecasts
                 </p>
               </div>
               <button
@@ -1855,7 +1982,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <div className="border-t border-slate-100 dark:border-slate-800 p-4 sm:p-5 bg-slate-50/60 dark:bg-slate-900/40 space-y-5">
                         {!u.hasPredictionDoc && (
                           <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-800 dark:text-amber-300">
-                            This user has registered in Firebase <code className="font-mono">/users</code> but has not saved a prediction to <code className="font-mono">/user_predictions</code> yet.
+                            This user has registered an account but has not saved any predictions yet.
                           </div>
                         )}
 

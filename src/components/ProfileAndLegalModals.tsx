@@ -144,21 +144,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {isSignedIn && (
-          <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-[#091534] to-[#1D4ED8] text-white border border-amber-400/40 up-gold-rim">
+          <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-[#0B1730] to-[#173A8A] text-white border border-amber-400/30">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-9 h-9 rounded-xl bg-[#F59E0B] text-slate-950 flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0">
                 <Gift className="w-4 h-4" />
               </span>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-amber-300">
                   {language === 'hi' ? 'निःशुल्क सदस्य · ₹50 लाख पूल' : 'Free Civic Tier · ₹50L Prizes Pool'}
                 </div>
-                <div className="text-[11px] text-blue-100 truncate font-mono-num">
-                  {userProfile?.phoneNumber || userProfile?.email || 'Verified Firebase Account'}
+                <div className="text-[11px] text-slate-200 truncate font-mono-num">
+                  {userProfile?.phoneNumber || userProfile?.email || 'Verified Account'}
                 </div>
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-lg bg-emerald-400/20 border border-emerald-300/40 text-[10px] font-bold text-emerald-200 shrink-0">
+            <span className="text-[11px] font-bold tracking-wide text-emerald-300 shrink-0">
               FREE
             </span>
           </div>
@@ -167,7 +167,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         {!isSignedIn ? (
           <div className="space-y-3 text-center py-3">
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Sign in with Mobile Number + OTP or Google to sync your predictions across web and mobile and compete for ₹50 Lakh prizes &amp; gifts.
+              Sign in with Mobile Number + OTP or Google to save your predictions across web and mobile and compete for ₹50 Lakh prizes &amp; gifts.
             </p>
             <button
               type="button"

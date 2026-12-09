@@ -20,8 +20,8 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ language }) 
       <WifiOff className="w-3.5 h-3.5 shrink-0" />
       <span>
         {language === 'hi'
-          ? 'ऑफ़लाइन मोड — आपके बदलाव सुरक्षित हैं और इंटरनेट आने पर सिंक होंगे'
-          : 'Offline mode — your draft forecasts stay saved and will sync once connected'}
+          ? 'ऑफ़लाइन मोड — आपके बदलाव सुरक्षित हैं और इंटरनेट आने पर अपने-आप सहेजे जाएंगे'
+          : 'Offline mode — your draft forecasts stay saved and will update once connected'}
       </span>
     </div>
   );

@@ -66,6 +66,7 @@ import {
   OfficialResultRecord,
   PartyConfig,
   SelectedSeatSummary,
+  SiteVisitorRecord,
   UserPredictionData,
   UserProfileData,
 } from './types/election';
@@ -96,6 +97,7 @@ import {
   buildCommunityVotesAggregate,
   serializeConstituencyVotes,
 } from './utils/communityVotes';
+import { recordSiteVisit } from './utils/visitorTracking';
 import { HomeTab } from './components/HomeTab';
 import { PartyPredictionTab } from './components/PartyPredictionTab';
 import { AlliancePredictionTab } from './components/AlliancePredictionTab';
@@ -256,6 +258,7 @@ export default function App() {
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [allUsers, setAllUsers] = useState<UserProfileData[]>([]);
   const [allUserPredictions, setAllUserPredictions] = useState<UserPredictionData[]>([]);
+  const [siteVisitors, setSiteVisitors] = useState<SiteVisitorRecord[]>([]);
   const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const profileEnsureLockRef = useRef<Map<string, Promise<void>>>(new Map());
   const phoneAuthFlowModeRef = useRef<'login' | 'signup' | null>(null);
@@ -302,9 +305,10 @@ export default function App() {
     return () => clearInterval(id);
   }, [electionConfig.deadlineIso]);
 
-  // Startup connection validation
+  // Startup connection validation & anonymous site visit recording
   useEffect(() => {
     void testConnection();
+    void recordSiteVisit();
   }, []);
 
   // Serialized, idempotent user profile loader/initializer (prevents setDoc race between onAuthStateChanged & OTP verify)
@@ -612,12 +616,13 @@ export default function App() {
     };
   }, [authReady, firebaseUser]);
 
-  // Admin real-time listeners: audit logs, all user profiles, and all user predictions
+  // Admin real-time listeners: audit logs, all user profiles, all user predictions & site visitors
   useEffect(() => {
     if (!authReady || !firebaseUser || !isAdminUser || !isStrictGoogleAdmin(firebaseUser)) {
       setAuditLogs([]);
       setAllUsers([]);
       setAllUserPredictions([]);
+      setSiteVisitors([]);
       return;
     }
     const unsubLogs = onSnapshot(
@@ -645,10 +650,18 @@ export default function App() {
       },
       (error) => handleRealtimeListenerError(error, OperationType.LIST, 'user_predictions'),
     );
+    const unsubVisitors = onSnapshot(
+      collection(db, 'site_visitors'),
+      (snap) => {
+        setSiteVisitors(snap.docs.map((d) => d.data() as SiteVisitorRecord));
+      },
+      (error) => handleRealtimeListenerError(error, OperationType.LIST, 'site_visitors'),
+    );
     return () => {
       unsubLogs();
       unsubUsers();
       unsubPreds();
+      unsubVisitors();
     };
   }, [authReady, firebaseUser, isAdminUser]);
 
@@ -1492,11 +1505,11 @@ export default function App() {
       authReady={authReady}
       onFinish={handleFinishLoading}
     />
-    <div className="min-h-dvh flex flex-col bg-[#FAF6EE] dark:bg-[#050B1A] up-desi-jaali text-slate-900 dark:text-slate-100 pb-22 md:pb-8">
-      {/* Top Corporate Navy Material 3 App Bar with Saffron-White-Green Tiranga Accent */}
-      <header className="sticky top-0 z-40 pt-safe bg-gradient-to-r from-[#060E24]/95 via-[#0C1B44]/95 to-[#081330]/95 backdrop-blur-xl text-white border-b border-cyan-400/15 shadow-[0_8px_30px_-10px_rgba(15,23,42,0.65)]">
+    <div className="min-h-dvh flex flex-col bg-[#F4F6FB] dark:bg-[#050A16] up-desi-jaali text-slate-900 dark:text-slate-100 pb-22 md:pb-10">
+      {/* Material Design 3 + Neon Illuminated Top Navigation Bar */}
+      <header className="sticky top-0 z-40 pt-safe bg-[#060E22]/94 backdrop-blur-2xl text-white border-b border-cyan-400/20 shadow-[0_8px_30px_-10px_rgba(5,10,24,0.68),0_0_24px_-12px_rgba(56,189,248,0.35)]">
         <OfflineIndicator language={language} />
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-3 lg:gap-5 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-3 sm:gap-5 lg:gap-8 overflow-hidden">
           {/* Zone 1: Brand / Back */}
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 md:flex-none shrink">
             {activeTab !== 'home' && (
@@ -1504,7 +1517,7 @@ export default function App() {
                 type="button"
                 onClick={() => navigateTo('home')}
                 aria-label="Back to Home"
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer md:hidden shrink-0"
+                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-cyan-400/20 border border-white/10 flex items-center justify-center transition-colors up-md3-ripple cursor-pointer md:hidden shrink-0"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
@@ -1512,20 +1525,22 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo('home')}
-              className="flex items-center gap-2 sm:gap-2.5 cursor-pointer whitespace-nowrap min-w-0"
+              className="flex items-center gap-2.5 cursor-pointer whitespace-nowrap min-w-0 group"
             >
-              <img
-                src="./assets/aistudio/UP_Election_App_Icon_1024_d13a55bb.jpg"
-                alt="UP Janmat"
-                referrerPolicy="no-referrer"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover shadow-md ring-1.5 ring-amber-300/80 shrink-0"
-              />
+              <div className="p-[1.5px] rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-amber-400 shadow-[0_0_16px_rgba(56,189,248,0.45)] group-hover:scale-105 transition-transform duration-200 shrink-0">
+                <img
+                  src="./assets/aistudio/UP_Election_App_Icon_1024_d13a55bb.jpg"
+                  alt="UP Janmat"
+                  referrerPolicy="no-referrer"
+                  className="w-9 h-9 sm:w-9.5 sm:h-9.5 rounded-[10.5px] object-cover block"
+                />
+              </div>
               <span className="flex flex-col text-left min-w-0 leading-tight">
-                <span className="font-display font-extrabold text-[17px] sm:text-xl lg:text-2xl tracking-tight truncate">
-                  UP <span className="text-[#FF9933]">Janmat</span>
+                <span className="font-display font-bold text-[17px] sm:text-xl tracking-tight truncate">
+                  UP <span className="text-amber-400 up-neon-text-gold">Janmat</span>
                 </span>
                 {activeTab !== 'home' && (
-                  <span className="md:hidden text-[10.5px] font-semibold text-blue-200/90 truncate">
+                  <span className="md:hidden text-[10.5px] font-medium text-cyan-200/90 truncate">
                     {headerTitle}
                   </span>
                 )}
@@ -1533,8 +1548,8 @@ export default function App() {
             </button>
           </div>
 
-          {/* Zone 2: Desktop Single-Line Nav Links */}
-          <nav className="hidden md:flex items-center justify-center min-w-0 flex-1 gap-4 lg:gap-6 xl:gap-7 text-sm lg:text-base font-semibold text-blue-100/85 overflow-x-auto no-scrollbar">
+          {/* Zone 2: Desktop Single-Line Editorial Nav Links with Luminous Neon Indicator */}
+          <nav className="hidden md:flex items-center justify-center min-w-0 flex-1 gap-5 lg:gap-7 text-sm font-medium text-slate-300 overflow-x-auto no-scrollbar">
             {[
               { id: 'home', label: t.nav.home },
               { id: 'parties', label: t.nav.parties },
@@ -1550,8 +1565,8 @@ export default function App() {
                   onClick={() => navigateTo(item.id as AppTab)}
                   className={`relative py-2.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'text-white font-extrabold'
-                      : 'hover:text-white'
+                      ? 'text-white font-semibold up-neon-text-cyan'
+                      : 'hover:text-cyan-200'
                   }`}
                 >
                   {item.label}
@@ -1559,7 +1574,7 @@ export default function App() {
                     <motion.span
                       layoutId="activeDesktopNav"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-[#FF9933] via-[#F59E0B] to-cyan-300 shadow-[0_0_10px_rgba(245,158,11,0.85)]"
+                      className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-gradient-to-r from-cyan-400 via-amber-400 to-cyan-400 shadow-[0_0_12px_rgba(56,189,248,0.85)]"
                     />
                   )}
                 </button>
@@ -1569,33 +1584,33 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => navigateTo('admin')}
-                className={`relative px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 border ${
+                className={`relative px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 text-xs border ${
                   activeTab === 'admin'
-                    ? 'bg-[#F59E0B] text-slate-950 border-amber-300 font-extrabold shadow-[0_0_14px_rgba(245,158,11,0.5)]'
-                    : 'bg-amber-400/15 text-amber-200 border-amber-400/40 hover:bg-amber-400/25 hover:text-white font-bold'
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold'
+                    : 'bg-amber-400/12 text-amber-200 border-amber-400/35 hover:bg-amber-400/20 hover:text-white font-semibold'
                 }`}
               >
-                <Shield className="w-4 h-4" />
+                <Shield className="w-3.5 h-3.5" />
                 <span>{language === 'hi' ? 'एडमिन पोर्टल' : 'Admin Portal'}</span>
               </button>
             )}
           </nav>
 
           {/* Zone 3: Language Toggle (EN / हिं) + Legal Info + Profile / Account Action */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 pr-1 sm:pr-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <div
               role="group"
               aria-label="Language Switcher"
-              className="h-10 sm:h-11 p-0.5 sm:p-1 rounded-xl bg-white/12 border border-white/20 flex items-center"
+              className="h-9 sm:h-10 p-0.5 rounded-lg bg-white/8 border border-white/15 flex items-center"
             >
-              <Languages className="w-4 h-4 text-blue-200 ml-1.5 mr-1 hidden xl:block" />
+              <Languages className="w-3.5 h-3.5 text-slate-300 ml-1.5 mr-1 hidden xl:block" />
               <button
                 type="button"
                 onClick={() => setLanguage('en')}
-                className={`h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                className={`h-8 sm:h-8.5 px-2.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   language === 'en'
-                    ? 'bg-[#F59E0B] text-slate-950 shadow-xs'
-                    : 'text-blue-100/85 hover:text-white'
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 EN
@@ -1603,10 +1618,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLanguage('hi')}
-                className={`h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                className={`h-8 sm:h-8.5 px-2.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   language === 'hi'
-                    ? 'bg-[#F59E0B] text-slate-950 shadow-xs'
-                    : 'text-blue-100/85 hover:text-white'
+                    ? 'bg-white text-slate-950 shadow-xs'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 हिं
@@ -1617,23 +1632,23 @@ export default function App() {
               type="button"
               onClick={() => setLegalModalOpen(true)}
               aria-label="Legal Compliance & Scoring Rules"
-              className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/12 hover:bg-white/20 text-[#F59E0B] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/8 hover:bg-cyan-400/18 border border-cyan-400/20 text-cyan-300 flex items-center justify-center transition-colors up-md3-ripple cursor-pointer shrink-0"
             >
-              <Info className="w-5 h-5" />
+              <Info className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </button>
 
             <button
               type="button"
               onClick={() => (firebaseUser ? setProfileModalOpen(true) : setAuthModalOpen(true))}
               aria-label="Account, Mobile OTP and Settings"
-              className="h-10 sm:h-11 px-2.5 sm:px-4 rounded-full bg-gradient-to-r from-[#FF9933] via-[#F59E0B] to-[#E65100] hover:brightness-105 text-slate-950 flex items-center justify-center gap-2 text-sm font-extrabold transition-all cursor-pointer whitespace-nowrap shrink-0 up-md3-ripple up-gold-rim"
+              className="h-9 sm:h-10 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-105 text-slate-950 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 up-md3-ripple up-gold-rim"
             >
               {firebaseUser ? (
-                <UserIcon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+                <UserIcon className="w-4 h-4 shrink-0" />
               ) : (
-                <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+                <Smartphone className="w-4 h-4 shrink-0" />
               )}
-              <span className="hidden sm:inline md:hidden lg:inline max-w-[125px] truncate">
+              <span className="hidden sm:inline md:hidden lg:inline max-w-[120px] truncate">
                 {firebaseUser
                   ? userProfile?.publicAlias || t.auth.account
                   : t.auth.signIn}
@@ -1645,7 +1660,7 @@ export default function App() {
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 up-stage-3d">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
         {authError && (
           <div className="mb-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 p-3.5 text-xs font-semibold text-rose-800 dark:text-rose-200 flex items-start justify-between gap-3">
             <div className="space-y-2 min-w-0">
@@ -1676,15 +1691,16 @@ export default function App() {
           </div>
         )}
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 12, rotateX: 3 }}
-            animate={{ opacity: 1, y: 0, rotateX: 0 }}
-            exit={{ opacity: 0, y: -6, rotateX: -2 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            style={{ transformStyle: 'preserve-3d' }}
-          >
+        <div style={{ perspective: '1400px' }}>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 14, rotateX: -3.5, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, rotateX: 2.5, scale: 0.99 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformOrigin: '50% 0%' }}
+            >
 
         {activeTab === 'home' && (
           <HomeTab
@@ -1779,6 +1795,7 @@ export default function App() {
             leaderboard={leaderboard}
             allUsers={allUsers}
             allUserPredictions={allUserPredictions}
+            siteVisitors={siteVisitors}
             auditLogs={auditLogs}
             onImportSeatsCsv={handleImportSeatsCsv}
             onSaveCandidate={handleSaveCandidate}
@@ -1807,14 +1824,15 @@ export default function App() {
             />
           </div>
         )}
-          </motion.div>
-        </AnimatePresence>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </main>
 
-      {/* Mobile Fixed Material 3 Bottom Navigation Bar */}
+      {/* Material Design 3 Fixed Bottom Navigation Bar with Luminous Neon Active Indicator */}
       <nav
         aria-label="Primary Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#081229]/95 backdrop-blur-xl border-t border-amber-500/20 dark:border-cyan-400/20 pb-safe shadow-[0_-8px_28px_-12px_rgba(10,22,51,0.28)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/92 dark:bg-[#071024]/94 backdrop-blur-2xl border-t border-blue-200/70 dark:border-cyan-400/20 pb-safe shadow-[0_-8px_28px_-8px_rgba(15,23,42,0.16)] dark:shadow-[0_-10px_32px_-8px_rgba(0,0,0,0.65)]"
       >
         <div className={`grid h-[62px] items-center px-1 ${canAccessAdmin ? 'grid-cols-6' : 'grid-cols-5'}`}>
           {[
@@ -1837,17 +1855,17 @@ export default function App() {
                     : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                <span className="relative w-11 h-7 rounded-full flex items-center justify-center">
+                <span className="relative w-12 h-7 rounded-full flex items-center justify-center">
                   {active && (
                     <motion.span
                       layoutId="activeMobileNavPill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-100 via-blue-100 to-cyan-100 dark:from-amber-500/25 dark:via-blue-500/30 dark:to-cyan-500/25 shadow-[0_0_16px_-3px_rgba(34,211,238,0.65)] ring-1 ring-amber-400/40 dark:ring-cyan-400/40"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-600/14 via-cyan-500/20 to-blue-600/14 dark:from-cyan-400/22 dark:via-blue-500/26 dark:to-amber-400/20 ring-1 ring-cyan-500/35 dark:ring-cyan-400/45 shadow-[0_0_14px_rgba(56,189,248,0.35)]"
                     />
                   )}
-                  <Icon className={`relative z-10 w-[18px] h-[18px] ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
+                  <Icon className={`relative z-10 w-[18px] h-[18px] transition-transform duration-200 ${active ? 'stroke-[2.4] scale-110' : 'stroke-[1.8]'}`} />
                 </span>
-                <span className="text-[10px] font-semibold tracking-tight truncate max-w-full leading-tight">
+                <span className={`text-[10px] tracking-tight truncate max-w-full leading-tight ${active ? 'font-bold' : 'font-medium'}`}>
                   {label}
                 </span>
               </button>
